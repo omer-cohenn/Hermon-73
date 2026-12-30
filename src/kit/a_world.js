@@ -1,0 +1,35 @@
+// ========== ערכת עולם לשלבים עירוניים: קרקע, בניינים, אביזרים ==========
+cityProps();const HY=0,HT=0,LVD=0;
+let CW;// הגדרות השלב: {x0,t0,nx,nt,g, tmin,tmax, raw, col, bl, br}
+let TMIN,TMAX,NVX,NVT,NW,NH,X0,T0,GS1,NX,NT,g,raw,bL,bR,ht,HTA;const DOORS=[],DR=[],PK=[],MAST=[0,0],IN=[[999,999,1,1],[999,999,1,1],[999,999,1,1],[999,999,1,1]],PUD=[];
+const slope=(x,t)=>hypot(HTA(x+.6,t)-HTA(x-.6,t),HTA(x,t+.6)-HTA(x,t-.6))/1.2,ramp=()=>false,inFort=()=>false,trail=t=>0,rdx=t=>0;
+const lin=(t,P)=>{if(t<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(t<P[i][0]){const a=P[i-1],b=P[i];return mix(a[1],b[1],(t-a[0])/(b[0]-a[0]))}return P[P.length-1][1]};
+const inB=(x,z,m=0)=>-z>TMIN&&-z<TMAX&&x>bL(-z)+m&&x<bR(-z)-m,pick0=a=>a[floor(rnd()*a.length)];
+function mkGround(c){CW=c;TMIN=c.tmin;TMAX=c.tmax;NVX=c.nvx;NVT=c.nvt;NW=c.nw;NH=c.nh;X0=c.x0;T0=c.t0;GS1=c.g;NX=c.nx;NT=c.nt;raw=c.raw;bL=c.bl;bR=c.br;g=new Float32Array(NX*NT);for(let j=0;j<NT;j++)for(let i=0;i<NX;i++)g[j*NX+i]=raw(X0+i*GS1,T0+j*GS1);
+ ht=(x,z)=>{if(c.flr){const f=c.flr(x,-z);if(f!=null)return f}const a=cl((x-X0)/GS1,0,NX-1.01),b=cl((-z-T0)/GS1,0,NT-1.01),i=floor(a),j=floor(b),u=a-i,v=b-j,q=j*NX+i,A=g[q],B=g[q+1],C=g[q+NX],D=g[q+NX+1];return u+v<1?A+(B-A)*u+(C-A)*v:D+(C-D)*(1-u)+(B-D)*(1-v)};HTA=(x,t)=>ht(x,-t);wo=MB();wo.ao=1;
+ for(let j=0;j<NT;j++)for(let i=0;i<NX;i++){const x=X0+i*GS1,t=T0+j*GS1,q=j*NX+i,l=g[q-(i?1:0)],r=g[q+(i<NX-1?1:0)],d=g[q-(j?NX:0)],u=g[q+(j<NT-1?NX:0)],N=nrm([l-r,2*GS1,u-d]),[k,gl0,ly]=c.col(x,t,g[q],N);k.m=[gl0,0,1];k.l=ly??20;vtx(wo,[x,g[q],-t],N,k)}
+ for(let j=0;j<NT-1;j++)for(let i=0;i<NX-1;i++){const x=X0+(i+.5)*GS1,t=T0+(j+.5)*GS1;if(c.hole&&c.hole(x,t))continue;const a=j*NX+i;wo.i.push(a,a+1,a+NX+1,a,a+NX+1,a+NX)}tagd.push([0,wo.i.length,5])}
+const wkM=mt([.10,.11,.10],1,0,0);
+function water(x0,x1,t0,t1,y,k=[.10,.20,.22]){const w=mt(k,1,0,0),b=wo.p.length/3,n=10,m=24;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)vtx(wo,[mix(x0,x1,i/n),y,-mix(t0,t1,j/m)],[0,1,0],w);const s=wo.i.length;for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=b+j*(n+1)+i;wo.i.push(a,a+1,a+n+2,a,a+n+2,a+n+1)}tagd.push([s,wo.i.length,6])}
+const gmin=(n,x,t,ry,s)=>{const p=PL[PN[n]],c=cos(ry),q=sin(ry);let m=1e9;for(const a of[p.lo[0]*.86,0,p.hi[0]*.86])for(const b of[p.lo[2]*.86,0,p.hi[2]*.86])m=min(m,HTA(x+(a*c+b*q)*s,t-(-a*q+b*c)*s));return m};
+const G1=(n,x,t,ry=rnd()*6.28,s=1,k,dy=0)=>put(n,x,gmin(n,x,t,ry,s)-.02+dy,-t,ry,s,k),at1=(n,x,t,y,ry=0,s=1,k)=>put(n,x,y,-t,ry,s,k);
+const GN=(n,x,t,ry=rnd()*6.28,s=1,k,dy=0)=>{const e=.5,N=nrm([HTA(x-e,t)-HTA(x+e,t),2*e,HTA(x,t+e)-HTA(x,t-e)]),X=nrm(cross(N,[0,0,1])),Z=cross(X,N),R4=new Float32Array([...X,0,...N,0,...Z,0,x,HTA(x,t)+dy,-t,1]);return putM(n,mul(mul(R4,RY(ry)),S(s,s,s)),k)};
+const solid=(x,t,a,b,c,o={},y)=>{const q={x,y:(y??HTA(x,t))+b,z:-t,a,b,c,grp:o.grp};boxes.push(q);if(o.cov)covers.push(q);return q};
+const RKR=[[1.05,.72,.85],[.8,.95,.75],[1.3,.55,.95],[.95,.8,1.1]],rk=(x,t,s=1,v=floor(rnd()*4),sink=.18)=>{const q=RKR[v],y=HTA(x,t)-q[1]*s*sink;put('rock'+v,x,y,-t,rnd()*6.28,s,.80+rnd()*.35);if(inB(x,-t,-3)){const r=(q[0]+q[2])/2*s*.94,o={x,y:y+q[1]*.45*s,z:-t,r,ry:q[1]*s*.98};rocks.push(o);if(o.y+o.ry-HTA(x,t)>.75&&r<2.4)covers.push(o)}};
+const bagw=(x,t,ry=0,v=floor(rnd()*3))=>{G1('bagwall'+v,x,t,ry,1,.86+rnd()*.25,-.05);const s=abs(sin(ry)),c=abs(cos(ry));solid(x,t,1.1*c+.33*s,.47,1.1*s+.33*c,{cov:1})},nest=(x,t,ry)=>{G1('bagnest',x,t,ry,1,1,-.05);for(let i=0;i<5;i++){const a=(i-2)*.62,X=x+sin(a)*1.45*cos(ry)-cos(a)*1.45*sin(ry),Z=-t-sin(a)*1.45*sin(ry)-cos(a)*1.45*cos(ry);solid(X,-Z,.42,.42,.42,{cov:i==2})}};
+const drum=(x,t)=>DR.push({x,z:-t,y:HTA(x,t),q:solid(x,t,.3,.44,.3)}),ammoBox=(x,t)=>PK.push({x,z:-t});
+const door=(x,t,ax,st,y)=>{const q={x,y:(y??HTA(x,t))+1.1,z:-t,a:ax=='x'?.75:.1,b:1.1,c:ax=='x'?.1:.75};boxes.push(q);DOORS.push({x,y:y??HTA(x,t),z:-t,ax,st,o:0,q})};
+// ---------- בניין: x,t מרכז, w לרוחב x, d לאורך t (כפולות של 3), fl קומות ----------
+const TINT=[[1,1,1],[1.04,.96,.84],[.90,.97,1.0],[1.05,.90,.80],[.93,.93,.90],[1.0,1.02,.90]];
+function bld(x,t,w,d,fl,o={}){const y0=o.y??min(HTA(x-w/2,t-d/2),HTA(x+w/2,t-d/2),HTA(x-w/2,t+d/2),HTA(x+w/2,t+d/2)),k=(o.k||pick0(TINT)).map(v=>v*(.88+rnd()*.2)),H=fl*3.2,sides=o.s||'nsew';solid(x,t,w/2,(H+1)/2,d/2,{},y0-1);
+ // נ: פונה אל t קטן (−z של הדגם פונה לשם), s: t גדול, e: x גדול, w: x קטן
+ const run1=(sd,len,fx)=>{const n=round(len/3);for(let i=0;i<n;i++){const u=(i+.5)*3-len/2;for(let f=0;f<fl;f++){let[px,pt,ry]=fx(u),nm;const key=sd+i+'_'+f;if(o.p&&o.p[key])nm=o.p[key];else if(f==0)nm=o.shop?pick0(['fshop','fshop','fshoq','fdor','fblk']):pick0(['fwic','fblk','fdor','fwic','fshop']);else nm=pick0(o.dmg&&rnd()<o.dmg?['fdmg']:['fwin','fwic','fwin','fbal','fblk','fwic']);if(nm=='-')continue;at1(nm,px,pt,y0+f*3.2,ry,1,k);if(f==0&&(nm=='fshoq'||nm=='fshop')&&rnd()<.45)at1('awn',px,pt,y0,ry,1,.8+rnd()*.3);if(nm=='fbal'&&rnd()<.4)at1('lndr',px,pt,y0+f*3.2,ry,1)}const[px,pt,ry]=fx(u);if(rnd()>.07)at1('corn',px,pt,y0+H,ry,1,k)}};
+ if(sides.includes('n'))run1('n',w,u=>[x+u,t-d/2+.15,PI]);if(sides.includes('s'))run1('s',w,u=>[x-u,t+d/2-.15,0]);if(sides.includes('e'))run1('e',d,u=>[x+w/2-.15,t+u,PI*1.5]);if(sides.includes('w'))run1('w',d,u=>[x-w/2+.15,t-u,PI/2]);
+ for(const a of[-1,1])for(const b of[-1,1])for(let f=0;f<fl;f++)at1('fcor',x+a*(w/2-.06),t+b*(d/2-.06),y0+f*3.2,0,1,k);
+ boxTo(wo,x,y0+H-.02,-t,w/2-.1,.06,d/2-.1,tint(CNC,.75+rnd()*.2),0);const R0=y0+H+.04;if(!o.flat){if(rnd()<.6)at1('rtank',x+(rnd()-.5)*(w-3),t+(rnd()-.5)*(d-3),R0,rnd()*6);if(rnd()<.5)at1('rant',x+(rnd()-.5)*(w-2),t+(rnd()-.5)*(d-2),R0,rnd()*6);if(w>5&&d>5&&rnd()<.5)at1('rhut',x+(rnd()-.5)*(w-4),t+(rnd()-.5)*(d-4),R0,floor(rnd()*4)*PI/2,1,k)}return R0}
+// קיר פנים: קטע לאורך ציר, עם פתחים [מיקום, חצי רוחב]
+function iw(ax,c,a0,a1,y,h,k,op=[],th=.12){const cut=[...op].sort((p,q)=>p[0]-q[0]);let p=a0;const seg=(u,v,y0,y1,nc)=>{if(v-u<.02||y1-y0<.02)return;const m=(u+v)/2,q=(v-u)/2;if(ax=='x'){boxTo(wo,m,(y0+y1)/2,-c,q,(y1-y0)/2,th,k,0);if(!nc)boxes.push({x:m,y:(y0+y1)/2,z:-c,a:q,b:(y1-y0)/2,c:th})}else{boxTo(wo,c,(y0+y1)/2,-m,th,(y1-y0)/2,q,k,0);if(!nc)boxes.push({x:c,y:(y0+y1)/2,z:-m,a:th,b:(y1-y0)/2,c:q})}};
+ for(const[m,hw,lo=0,hi=2.3]of cut){seg(p,m-hw,y,y+h);if(lo>0)seg(m-hw,m+hw,y,y+lo);seg(m-hw,m+hw,y+hi,y+h);p=m+hw}seg(p,a1,y,y+h)}
+const wire=(a,b,s=.6)=>tube(wo,Array.from({length:9},(_,i)=>{const u=i/8;return[mix(a[0],b[0],u),mix(a[1],b[1],u)-sin(u*PI)*s,-mix(a[2],b[2],u)]}),.012,BLK2,3),BLK2=mt([.07,.07,.07],.2,0,.3,12);
+// שילוט: מצייר מחדש תאים באטלס לשלב הזה
+function sign(row,txt,bg,fg){const x=row?256:0,y=640,q=ATC.getContext('2d');q.save();q.setTransform(2,0,0,2,0,0);q.fillStyle=bg;q.fillRect(x,y,256,64);q.strokeStyle=fg;q.lineWidth=3;q.strokeRect(x+5,y+5,246,54);q.fillStyle=fg;q.textAlign='center';q.textBaseline='middle';let s=40;do{q.font='bold '+s+'px Arial';s-=2}while(q.measureText(txt).width>226);q.fillText(txt,x+128,y+34);for(let i=0;i<120;i++){q.fillStyle=`rgba(${rnd()<.5?'60,40,30':'170,150,130'},${rnd()*.35})`;q.fillRect(x+rnd()*256,y+rnd()*64,rnd()*14,rnd()*3)}q.restore();ATUP()}

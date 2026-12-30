@@ -1,0 +1,22 @@
+// ---------- פגיעות, גובה רצפה, דחיפה ----------
+function ray(o,d,mx){let b=mx;for(const r of rocks){const X=r.x-o[0],Z=r.z-o[2],a=X*d[0]+Z*d[2];if(a<-r.r||a>b+r.r)continue;const x=-X/r.r,y=(o[1]-r.y)/r.ry,z=-Z/r.r,u=d[0]/r.r,v=d[1]/r.ry,w=d[2]/r.r,A=u*u+v*v+w*w,B=x*u+y*v+z*w,D=B*B-A*(x*x+y*y+z*z-1);if(D>0){const t=(-B-sqrt(D))/A;if(t>0&&t<b)b=t}}
+ for(const q of boxes){if(q.off)continue;const t=rayBox(o,d,q.x,q.y,q.z,q.a,q.b,q.c);if(t<b)b=t}
+ for(const q of DOORS){if(q.o>=1)continue;const t=rayBox(o,d,q.x,q.y+1.1,q.z,q.q.a,1.1,q.q.c);if(t<b)b=t}
+ for(let t=.5;t<b;t+=.6)if(o[1]+d[1]*t<ht(o[0]+d[0]*t,o[2]+d[2]*t))return t;return b}
+function rayBox(o,d,x,y,z,a,b,c){let n=-1e9,f=1e9;let v=d[0]||1e-9,p=(x-a-o[0])/v,q=(x+a-o[0])/v;if(p>q){const s=p;p=q;q=s}n=p;f=q;v=d[1]||1e-9;p=(y-b-o[1])/v;q=(y+b-o[1])/v;if(p>q){const s=p;p=q;q=s}if(p>n)n=p;if(q<f)f=q;v=d[2]||1e-9;p=(z-c-o[2])/v;q=(z+c-o[2])/v;if(p>q){const s=p;p=q;q=s}if(p>n)n=p;if(q<f)f=q;return f>=n&&f>0?max(n,0):1e9}
+const sees=(a,b)=>{const v=b.map((q,i)=>q-a[i]),l=hypot(...v)||1;return ray(a,v.map(q=>q/l),l)>=l-.35};
+function floorY(x,z,y){let h=ht(x,z);for(const q of boxes){const t=q.y+q.b;if(!q.off&&t<=y+.5&&t>h&&abs(x-q.x)<q.a+.15&&abs(z-q.z)<q.c+.15)h=t}return h}
+function push(e,r){for(const q of rocks){const dx=e.x-q.x,dz=e.z-q.z,l=hypot(dx,dz),m=q.r*.88+r;if(l<m&&l>0&&q.y+q.ry>e.y+.55){e.x=q.x+dx/l*m;e.z=q.z+dz/l*m}}
+ for(const q of boxes){if(q.off||q.y+q.b<=e.y+.5||q.y-q.b>=e.y+1.7)continue;const dx=e.x-q.x,dz=e.z-q.z,px=q.a+r-abs(dx),pz=q.c+r-abs(dz);if(px>0&&pz>0){if(px<pz)e.x+=dx>0?px:-px;else e.z+=dz>0?pz:-pz}}
+ const t=cl(-e.z,TMIN+2,TMAX-1);e.z=-t;e.x=cl(e.x,bL(t)+r,bR(t)-r)}
+// ---------- רשת ניווט: תא = מטר. A* עם מחיר לשיפוע ולקרבת מכשולים ----------
+const NAV=new Uint8Array(NW*NH),ni=(x,t)=>{const i=Math.round(x-NVX),j=Math.round(t-NVT);return i<0||j<0||i>=NW||j>=NH?-1:j*NW+i};
+function navCell(i,j){const x=NVX+i,t=NVT+j,m=.42;if(t>TMAX||x<bL(t)+m||x>bR(t)-m)return 0;const y=ht(x,-t);if(slope(x,t)>1.35&&!ramp(x,t))return 0;let near=1;for(const q of rocks){const l=hypot(x-q.x,t+q.z)-q.r*.88;if(l<m&&q.y+q.ry>y+.55)return 0;if(l<1&&q.y+q.ry>y+.55)near=2}for(const q of boxes){if(q.off||q.dr||q.y+q.b<=y+.52||q.y-q.b>=y+1.7)continue;const a=abs(x-q.x)-q.a,c=abs(-t-q.z)-q.c;if(a<m&&c<m)return 0;if(a<.9&&c<.9)near=2}return near}
+for(const d of DOORS)d.q.dr=1;const navBuild=(t0=NVT,t1=NVT+NH-1)=>{for(let j=max(0,floor(t0-NVT));j<=min(NH-1,t1-NVT);j++)for(let i=0;i<NW;i++)NAV[j*NW+i]=navCell(i,j)};navBuild();
+const navNear=(x,t,R1=4)=>{const c=ni(x,t);if(c>=0&&NAV[c])return c;let b=-1,bd=1e9;for(let r=1;r<=R1&&b<0;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(max(abs(di),abs(dj))!=r)continue;const k=ni(x+di,t+dj);if(k>=0&&NAV[k]&&di*di+dj*dj<bd){bd=di*di+dj*dj;b=k}}return b};
+const NG=new Float32Array(NW*NH),NF=new Int32Array(NW*NH),NS=new Int32Array(NW*NH);let NQ=0;
+function navPath(x0,z0,x1,z1,mx=9000){const s=navNear(x0,-z0),g1=navNear(x1,-z1,6);if(s<0||g1<0)return null;NQ++;const gx=g1%NW,gy=floor(g1/NW),H=[],K=[],up=(v,k)=>{let i=H.length;H.push(v);K.push(k);while(i){const p=(i-1)>>1;if(K[p]<=K[i])break;[H[p],H[i]]=[H[i],H[p]];[K[p],K[i]]=[K[i],K[p]];i=p}},pop=()=>{const r=H[0],l=H.pop(),k=K.pop();if(H.length){H[0]=l;K[0]=k;let i=0;for(;;){let c=i*2+1;if(c>=H.length)break;if(c+1<H.length&&K[c+1]<K[c])c++;if(K[i]<=K[c])break;[H[c],H[i]]=[H[i],H[c]];[K[c],K[i]]=[K[i],K[c]];i=c}}return r},h=c=>hypot(c%NW-gx,floor(c/NW)-gy);NG[s]=0;NS[s]=NQ;NF[s]=-1;up(s,h(s));let n=0,ok=false;
+ while(H.length&&n++<mx){const c=pop();if(c==g1){ok=true;break}const cx=c%NW,cy=floor(c/NW),y=ht(NVX+cx,-(NVT+cy));for(let q=0;q<8;q++){const dx=[1,-1,0,0,1,1,-1,-1][q],dy=[0,0,1,-1,1,-1,1,-1][q],X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>=NW||Y>=NH)continue;const k=Y*NW+X;if(!NAV[k]||q>3&&(!NAV[cy*NW+X]||!NAV[Y*NW+cx]))continue;const dh=ht(NVX+X,-(NVT+Y))-y;if(abs(dh)>1.25)continue;const w=NG[c]+(q>3?1.414:1)*(NAV[k]==2?1.5:1)+abs(dh)*1.2;if(NS[k]!=NQ||w<NG[k]-1e-4){NS[k]=NQ;NG[k]=w;NF[k]=c;up(k,w+h(k))}}}
+ if(!ok)return null;const r=[];let c=g1;while(c>=0){r.push([NVX+c%NW,-(NVT+floor(c/NW))]);c=NF[c]}r.reverse();
+ // יישור: מדלגים על נקודות כשהקו הישיר פנוי
+ const cl2=(a,b)=>{const l=hypot(b[0]-a[0],b[1]-a[1]),m=ceil(l*2);for(let i=1;i<m;i++){const k=ni(mix(a[0],b[0],i/m),-mix(a[1],b[1],i/m));if(k<0||NAV[k]!=1)return false}return true},o=[r[0]];let i=0;while(i<r.length-1){let j=min(r.length-1,i+14);while(j>i+1&&!cl2(r[i],r[j]))j--;o.push(r[j]);i=j}return o}

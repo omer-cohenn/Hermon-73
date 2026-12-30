@@ -1,0 +1,2 @@
+const FSM=[[-150,-120,2.2],[170,60,2.6],[60,190,1.8],[-190,90,2.4]];
+function farFx(o){if(inside(P))return;const K=ENV.lm,f=fwd();for(const[x,t,s]of FSM){if((x-o[0])*f[0]+(-t-o[2])*f[2]<0)continue;bill([x,3*s,-t],7*s,1,[1,.42,.12],.5*(.8+.2*sin(time*7+x)));for(let i=0;i<10;i++){const u=(i+(time*.03+x)%1)/10;bill([x+u*u*46*s,u*62*s,-t+u*u*12],(5+u*20)*s,0,[mix(.10,.42,u)*K,mix(.095,.40,u)*K,mix(.09,.37,u)*K],.68*(1-u)*sm(0,.06,u))}}}

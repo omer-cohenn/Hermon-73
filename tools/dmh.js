@@ -1,0 +1,7 @@
+(seed)=>{const p=proto,dt=1/30,inp=p.inp;p.P.bot=1;p.reset(0);p.P.bot=1;let path=null,pt=0,seen=0,i=0,stuck=0,maxs=0,near=0,lm=new Map(),ph=0,jumps=0,over=0;
+for(;i<30*430&&!p.s.over;i++){const P=p.P,o=p.eye();let b=null,bd=1e9;for(const e of p.E)if(!e.dead&&e.vis){const v=[e.x-o[0],e.y+e.vis*(e.up?1:.62)-o[1],e.z-o[2]],l=Math.hypot(...v);if(l<60&&l<bd){b=v;bd=l}}seen=b?seen+dt:0;
+ const can=b&&seen>.6+Math.random()*.3;if(can){P.yaw=Math.atan2(-b[0],-b[2])+(Math.random()-.5)*.22;P.pitch=Math.asin(b[1]/bd)+(Math.random()-.5)*.12}inp.aim=!!can;inp.fire=!!can&&i%50<14;
+ if((pt-=dt)<0||!path||!path.length){pt=1.5;let q=null,d=1e9;for(const e of p.E)if(!e.dead){const l=Math.hypot(e.x-P.x,e.z-P.z);if(l<d){d=l;q=e}}path=q&&p.navPath(P.x,P.z,q.x,q.z);path&&path.shift()}
+ let g=path&&path[0];while(path&&path.length>1&&Math.hypot(g[0]-P.x,g[1]-P.z)<.9){path.shift();g=path[0]}inp.mx=inp.my=0;if(g&&!(b&&i%120<70)){const gy=Math.atan2(-(g[0]-P.x),-(g[1]-P.z));if(!b)P.yaw=gy;const a=gy-P.yaw;inp.my=Math.cos(a)*.85;inp.mx=-Math.sin(a)*.85}
+ p.step(dt);if(i%30==0)for(const e of [...p.E,...p.mt()]){const q=lm.get(e);if(!e.dead&&q&&!q[3]){const d=Math.hypot(e.x-q[0],e.z-q[1]);if(d<.15&&!e.t){q[2]++;if(q[2]>maxs)maxs=q[2];if(q[2]==6)stuck++}else q[2]=0;if(d>7.5)jumps++;q[0]=e.x;q[1]=e.z;q[3]=0}else lm.set(e,[e.x,e.z,0,e.dead?1:0])}}
+ return JSON.stringify({over:p.s.over,sec:Math.round(i/30),sc:p.SC,stuck,maxs,jumps,L:(p.LH.res||{}).L})}

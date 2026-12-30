@@ -1,0 +1,41 @@
+// ---------- קרב מהיר נגד בוטים: קבוצות או כולם נגד כולם ----------
+const TDM=GMODE!='ffa',DMN=TDM?4:0,DMF=TDM?5:7,LIM=TDM?50:25,TLIM=TDM?480:420;
+const NM=['אבי','דני','משה','יוסי'].slice(0,DMN).concat(['אתה']),FNM=['עקרב','נשר','פנתר','קוברה','זאב','שועל','אריה'],LT={win:'ניצחון'},LMP=l=>DMI.some(b=>abs(l[0]-b[0])<b[2]&&abs(-l[2]-b[1])<b[3]);
+const HOW=[TDM?`הקבוצה הראשונה שמגיעה ל־${LIM} מנצחת. אתה בצד הכחול.`:`כל אחד לעצמו. הראשון שמגיע ל־${LIM} מנצח.`],STEPS=[{s:TDM?'קרב קבוצות':'כולם נגד כולם',k:'dm',cp:[SPA[0][0],SPA[0][1],0],env:DMENV}],LZ=0,LINES={},CHAT={},HSP={},SP=[],WPN=DMW;
+TOD.day={...TOD.day,t:[.13,.30,.58],h:[.70,.76,.80],f0:[.66,.66,.62],f1:[1.05,.96,.80],fd:.0040,s:[4.9,4.1,3.0]};
+if(DMENV=='dusk'){const D=TOD.dusk;TOD.dusk={...D,a0:D.a0.map(v=>v*1.7),a1:D.a1.map(v=>v*1.6),fd:.0030}}
+let SC={a:0,b:0,p:{k:0,d:0}},FEED=[],DT0=0;
+const team=e=>TDM?(e===P||e.mate?0:1):e===P?-1:e.id,foesOf=e=>[P,...E,...MT].filter(q=>q!==e&&!q.dead&&team(q)!==team(e)),alive=q=>q&&!q.dead;
+const nameOf=e=>e===P?'אתה':e.n||'?',feed=(a,b)=>{FEED.unshift([nameOf(a),nameOf(b),time,team(a)==team(P)?0:1]);FEED.length=min(4,FEED.length);let f=$('feed');if(!f){f=document.createElement('div');f.id='feed';f.className='hud';stage.append(f)}f.replaceChildren(...FEED.map(q=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('b');x.textContent=q[0];y.textContent=q[1];x.className=q[3]?'r':'u';d.append(x,' הפיל את ',y);return d}))};
+const score=(a,b)=>{if(a)(a===P?SC.p:a.sc0).k++;(b===P?SC.p:b.sc0).d++;if(TDM&&a)team(a)==0?SC.a++:SC.b++;if(a)feed(a,b)};
+// נקודת לידה: הרחוקה ביותר מהאויבים, בצד הנכון כשהקרב מתחיל
+const spot=e=>{const F=foesOf(e);let b=null,bs=-1e9;for(const s of SPA){if([P,...E,...MT].some(q=>q!==e&&!q.dead&&hypot(q.x-s[0],q.z+s[1])<1.3))continue;const m=F.reduce((a,q)=>min(a,hypot(q.x-s[0],q.z+s[1])),60),v=min(m,34)+R()*7+(time<2&&TDM&&s[2]!=(team(e)==0?0:1)?-60:0)-(F.some(q=>hypot(q.x-s[0],q.z+s[1])<32&&sees([q.x,q.y+1.5,q.z],[s[0],HTA(s[0],s[1])+1.4,-s[1]]))?14:0);if(v>bs){bs=v;b=s}}return b||SPA[0]};
+const born=e=>{const s=spot(e);e.x=s[0]+(R()-.5)*.8;e.z=-s[1]+(R()-.5)*.8;e.y=floorY(e.x,e.z,HTA(s[0],s[1])+.3);e.vx=null;e.hp=100;e.dead=0;e.h0=null;e.dv=null;e.slp=null;e.blast=false;e.B=null;e.path=null;e.tg=null;e.t=null;e.st='roam';e.prot=time+1.6;e.yaw=Math.atan2(e.x,e.z);e.up=1;e.on=true;e.mode='cover';e.see=0;e.nd=1;e.zn=0;e.ty='c'};
+const arms1=e=>{const r=R();e.w=r<.62?0:r<.82?1:r<.92?2:3;e.rpg=false;e.svd=e.w==3&&!e.mate;if(e.w==2&&!e.mate)e.ty='c'};
+// נזק מבוט לבוט או לשחקן
+const strike=(e,t,n,a)=>{if(t===P){const h0=P.hp;hurt(n,a);if(P.dead&&h0>0&&!P.cnt){P.cnt=1;score(e,P)}}else{if(time<t.prot)return;t.hp-=n;t.pain=1;t.pf=1;t.hitBy=e;if(t.hp<=0&&!t.dead){t.dead=.001;dropGun(t);if(DROP.length>16)DROP.splice(WPN.length,1);score(e,t)}}};
+function botFire(e,t){const a=[e.x,e.y+(e.up?1.45:.95),e.z],b=eyeOf(t),d=hypot(b[0]-a[0],b[2]-a[2]),pl=t===P;const mv=t.path&&t.path.length||pl&&P.mv,cr=pl?inp.crouch:!t.up,k=(e.w==3?.62:e.w==1?.40:.36)*cl(1.18-d*(e.w==3?.004:.017),.12,1)*sm(-.05,.9,e.see)*(mv?.72:1)*(cr?.75:1)*(pl?.80*(P.fails>5?.75:1):1)*(e.mate?.95:1),h=R()<k;
+ const to=b.map((v,i)=>v+(h?(i==1?-.25:0):(R()-.5)*1.9+(i==1?.2:0))),v=sub(to,a),l=hypot(...v),n=v.map(q=>q/l),r=min(ray(a,n,l+20),pl?l*.93:l+6);tracer(a.map((q,i)=>q+n[i]*.7),a.map((q,i)=>q+n[i]*(h?l:r)),e.mate?[.45,.6,.8]:[1,.4,.22]);if(!h&&r<l+18)debris(a.map((q,i)=>q+n[i]*r),2,.045,3,[.6,.56,.5]);e.fl=.06;const dd=hypot(P.x-e.x,P.z-e.z);snd(e.w==3?2600:e.w==1?3000:1900,.24,cl(.46-dd/110,.03,.34));if(h)strike(e,t,(e.w==3?58:e.w==1?13:19)*(pl?.80:1.25),a)}
+function bot(e,dt){e.fl-=dt;e.wk=(e.wk||0)-dt;if(e.dead){e.dead+=dt;if(e.dead>3.4){born(e);arms1(e)}return}
+ // חושים
+ if((e.sc=(e.sc||R()*.3)-dt)<0){e.sc=.22+R()*.12;const o=[e.x,e.y+1.5,e.z];let b=null,bd=46;for(const q of foesOf(e)){if(q===P&&P.safe>0)continue;const dx=q.x-e.x,dz=q.z-e.z,d=hypot(dx,dz);if(d>=bd*(q===e.tg?1.25:1))continue;const an=abs(wrap(Math.atan2(-dx,-dz)-e.yaw));if(an>1.15&&d>5&&q!==e.tg&&q!==e.hitBy)continue;if(sees(o,eyeOf(q))){b=q;bd=q===e.tg?d*.8:d}}
+  if(b){if(b!==e.tg)e.see=0;e.tg=b;e.lk=[b.x,b.z];e.lt=time}else if(e.tg&&time-e.lt>.5){e.tg=null}if(e.hitBy&&!e.tg&&alive(e.hitBy)){e.lk=[e.hitBy.x,e.hitBy.z];e.lt=time;e.yaw+=wrap(Math.atan2(-(e.lk[0]-e.x),-(e.lk[1]-e.z))-e.yaw)*.8}e.hitBy=null}
+ const t=alive(e.tg)?e.tg:null;e.t=t;if(e.hurtT==null)e.hurtT=0;e.hurtT+=dt;if(e.pain){e.pain=0;e.hurtT=0}if(e.hurtT>5)e.hp=min(100,e.hp+dt*14);
+ if(t){const d=hypot(t.x-e.x,t.z-e.z);e.see+=dt;e.yaw+=wrap(Math.atan2(-(t.x-e.x),-(t.z-e.z))-e.yaw)*min(1,dt*(6+e.see*4));
+  // תנועה בקרב: צעדי צד קצרים, מחסה כשנפגעים, התקרבות או התרחקות
+  if((e.mt=(e.mt||0)-dt)<0){e.mt=.55+R()*.9;const r=R();e.up=1;e.path=null;if(e.hp<42||r<.22){const c=findCover({x:e.x,z:e.z,y:e.y,cx:1e9,cz:1e9,fk:0},t,0);if(c&&hypot(c[0]-e.x,c[1]-e.z)<14){e.path=navPath(e.x,e.z,c[0],c[1],1500);e.path&&e.path.shift();e.mt=2.2}}else if(r<.42&&d>12)e.up=0;else{const s=R()<.5?1:-1,k=(d>24?2.4:d<7?-1.6:0),ax=-(t.z-e.z)/d*s*2+(t.x-e.x)/d*k,az=(t.x-e.x)/d*s*2+(t.z-e.z)/d*k;if(navLine(e.x,e.z,e.x+ax,e.z+az))e.path=[[e.x+ax,e.z+az]]}}
+  if(e.path&&e.path.length){const y0=e.yaw;follow(e,e.hp<42?5:3.1,dt);e.yaw=y0}
+  if((e.ft=(e.ft||0)-dt)<0&&e.see>.24&&abs(wrap(Math.atan2(-(t.x-e.x),-(t.z-e.z))-e.yaw))<.25){if(!(e.bu>0))e.bu=e.w==3?1:e.w==1?6:3+floor(R()*3);e.bu--;e.ft=e.w==1?.085:.125;if(e.bu<=0)e.ft=e.w==3?1.7+R():.45+R()*.7;botFire(e,t)}
+  if(e.nd&&d>10&&d<24&&e.see>2.5&&R()<dt*.10){e.nd=0;const v=d/1.6;e.thr=.95;nades.push({p:[e.x,e.y+1.6,e.z],v:[(t.x-e.x)/d*v,8.7+(t.y-e.y)/1.6,(t.z-e.z)/d*v],t:3.1,foe:!e.mate,e,w:.47,by:e})}return}
+ // בלי מטרה: הולכים למקום האחרון שנראה בו אויב, או לנקודה במפה
+ e.up=1;e.see=0;if(!e.path||!e.path.length||(e.rt=(e.rt||0)-dt)<0){let g;if(e.lk&&time-e.lt<9&&hypot(e.lk[0]-e.x,e.lk[1]-e.z)>2.5)g=e.lk;else{e.lk=null;const F=foesOf(e),q=R()<.5&&F.length?F[floor(R()*F.length)]:null;g=q?[q.x+(R()-.5)*8,q.z+(R()-.5)*8]:(w=>[w[0],-w[1]])(RWP[floor(R()*RWP.length)])}e.path=navPath(e.x,e.z,g[0],g[1],5000);if(e.path)e.path.shift();e.rt=6+R()*5}
+ follow(e,e.w==1?4.6:4.1,dt);if((e.stk=(e.stk||0)+dt)>.8){if(hypot(e.x-(e.lx??1e9),e.z-(e.lz??1e9))<.4){e.det=.5;e.ds=R()<.5?1:-1;e.path=null}e.stk=0;e.lx=e.x;e.lz=e.z}}
+const LH={dm:1,iy:DMY,sky:0,mates:DMN,pix:[0,1,3,4,2,2,2,2],regen:[4.5,26],dmg:1,busy:()=>true,
+ place(z){if(P.cnt||time<1){}P.cnt=0;const s=spot(P);P.x=s[0];P.z=-s[1];P.y=floorY(P.x,P.z,HTA(s[0],s[1])+.3);P.yaw=Math.atan2(P.x,P.z);P.vx=null;P.safe=2.2},
+ reset(z){SC={a:0,b:0,p:{k:0,d:0}};FEED=[];DT0=0;const f=$('feed');if(f)f.replaceChildren();E=[];for(let i=0;i<DMF;i++){const e=mkFoe(['c',0,0,0]);e.id=i+1;e.n=FNM[i];e.sc0={k:0,d:0};e.vr=[0,1,3][i%3];if(!TDM&&i%3==1)e.pl=[1,3][floor(i/3)%2];E.push(e)}MT.forEach((m,i)=>{m.fix=1;m.id=-2-i;m.sc0={k:0,d:0}});P.x=P.z=900;for(const m of MT){m.x=m.z=900}for(const e of E){e.x=e.z=-900}for(const e of[...MT,...E]){born(e);arms1(e)}},
+ foe(e,dt){bot(e,dt);return true},fix(m,dt){m.shout=0;bot(m,dt)},
+ kill(e){score(P,e);if(!TDM&&SC.p.k%5==0||TDM&&SC.p.k%5==0)say(SC.p.k+' הפלות!')},
+ ev(once,dt){DT0+=dt;if(P.cnt===0&&P.dead){P.cnt=1;SC.p.d++;if(TDM)SC.b++}const top=TDM?max(SC.a,SC.b):max(SC.p.k,...E.map(e=>e.sc0.k));once('l5',top>=LIM-5,()=>say('עוד מעט נגמר',TDM?(SC.a>=SC.b?'אתם מובילים':'הם מובילים'):'חמש הפלות לסיום'));if((top>=LIM||DT0>TLIM)&&!over)dmEnd()},
+ t1(){const s=max(0,ceil(TLIM-DT0)),c=floor(s/60)+':'+String(s%60).padStart(2,'0');if(TDM)return`אנחנו ${SC.a} · הם ${SC.b} · ${c}`;const r=[P,...E].map(e=>e===P?SC.p.k:e.sc0.k).sort((a,b)=>b-a);return`אתה ${SC.p.k} · מוביל ${r[0]} · מקום ${r.indexOf(SC.p.k)+1} · ${c}`},
+ goal(){return false},fx(o){farFx(o)}};
+function dmEnd(){over=true;P.fire=0;inp.fire=false;const L=[P,...MT,...E].map(e=>[nameOf(e),e===P?SC.p.k:e.sc0.k,e===P?SC.p.d:e.sc0.d,team(e)==team(P)]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]),w=TDM?SC.a>SC.b:L[0][0]=='אתה',eq=TDM&&SC.a==SC.b;LH.res={w,L};if(P.bot)return;menu(eq?'תיקו':w?'ניצחון!':'הפסד',(TDM?`אנחנו ${SC.a}, הם ${SC.b}. `:'')+'הפלות / נפילות:','שחק שוב');const t=document.createElement('table');t.className='sct';for(const[n,k,d,f]of L){const r=t.insertRow();r.className=(n=='אתה'?'me ':'')+(TDM?(f?'u':'r'):'');for(const v of[n,k,d])r.insertCell().textContent=v}$('mp').append(t)}

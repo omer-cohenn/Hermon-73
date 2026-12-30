@@ -1,0 +1,7 @@
+// ---------- מכולה, מדרגות ופרטים משותפים למפות ----------
+const CKS=[[.44,.25,.16],[.20,.31,.36],[.40,.38,.24],[.52,.46,.34],[.24,.33,.24],[.36,.17,.14]];
+const cont=(x,t,al=0,ki=floor(rnd()*6),y,op)=>{const Y=y??HTA(x,t),K=mt(CKS[ki],.32,.2,1,4);at0(wo,mul(T(x,Y,-t),RY(al?PI/2:0)),()=>{boxTo(wo,0,1.27,0,1.20,1.22,2.98,K,.02);for(let i=0;i<21;i++)for(const s of[-1,1])boxTo(wo,s*1.215,1.27,-2.8+i*.28,.028,1.13,.075,tint(K,i%2?.88:1.05),.01);for(const a of[-1,1])for(const b of[-1,1])boxTo(wo,a*1.19,1.27,b*2.95,.07,1.27,.07,tint(K,.75),.01);for(const b of[-1,1])for(const h of[.06,2.5])boxTo(wo,0,h,b*2.97,1.2,.07,.06,tint(K,.75),.01);for(const s of[-1,1]){for(const q of[.25,.85])cylB(wo,[s*q,.12,3.05],[s*q,2.42,3.05],.02,.02,STL,7);boxTo(wo,s*.55,1.15,3.08,.12,.03,.02,STL,.005)}boxTo(wo,0,1.27,3.0,.02,1.15,.02,HOLE,0);for(let i=0;i<9;i++)boxTo(wo,0,2.5,-2.6+i*.65,1.1,.02,.05,tint(K,.8),0)});
+ const q={x,y:Y+1.27,z:-t,a:al?3.03:1.24,b:1.27,c:al?1.24:3.03};boxes.push(q);if(y==null)covers.push(q);return Y+2.54};
+// מדרגות: מ-(x0,t0) בכיוון dx,dt, גובה כולל h
+const steps=(x,t,dx,dt,h,w,k=CNC,y0)=>{const Y=y0??HTA(x,t),n=ceil(h/.24);for(let i=0;i<n;i++){const X=x+dx*(i+.5)*.30,Z=t+dt*(i+.5)*.30,H=h*(i+1)/n;boxTo(wo,X,Y+H/2,-Z,dx?.155:w/2,H/2,dx?w/2:.155,tint(k,.85+rnd()*.2),.01);boxes.push({x:X,y:Y+H/2,z:-Z,a:dx?.155:w/2,b:H/2,c:dx?w/2:.155})}return[x+dx*n*.30,t+dt*n*.30]};
+const deck=(x0,x1,t0,t1,y,k=CNC,th=.12)=>{boxTo(wo,(x0+x1)/2,y-th,-(t0+t1)/2,(x1-x0)/2,th,(t1-t0)/2,k,.02);boxes.push({x:(x0+x1)/2,y:y-th,z:-(t0+t1)/2,a:(x1-x0)/2,b:th,c:(t1-t0)/2})};
